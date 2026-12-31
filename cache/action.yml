@@ -1,0 +1,82 @@
+name: 'CI Squared cache'
+description: >-
+  actions/cache inputs and outputs, stored in your CI Squared managed cache: parallel ranged downloads,
+  parallel multipart uploads, tar with multi-threaded zstd. On CI Squared runners the job's grant comes
+  with the VM; on GitHub-hosted and other Linux runners the job's GitHub Actions OIDC token is exchanged
+  for one (needs `permissions: id-token: write`). Entries are shared between both kinds of runner.
+author: 'CI Squared'
+branding:
+  icon: 'database'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'Files, directories and globs to cache, one per line; `!pattern` excludes.'
+    required: true
+  key:
+    description: 'Key to save and look up.'
+    required: true
+  restore-keys:
+    description: 'Ordered key prefixes tried when the key has no exact match; the newest match wins.'
+    required: false
+    default: ''
+  lookup-only:
+    description: 'Only check whether an entry exists; do not download.'
+    required: false
+    default: 'false'
+  fail-on-cache-miss:
+    description: 'Fail the step when no entry matches.'
+    required: false
+    default: 'false'
+  read-only:
+    description: 'Restore but never save.'
+    required: false
+    default: 'false'
+  save-only-if-changed:
+    description: >-
+      After a restore-key match, skip the save when no file under the paths was added or changed size
+      (lock files and Gradle journals ignored).
+    required: false
+    default: 'false'
+  enableCrossOsArchive:
+    description: 'Accepted for actions/cache compatibility; ignored (Linux only).'
+    required: false
+    default: 'false'
+  upload-chunk-size:
+    description: 'Accepted for actions/cache compatibility; ignored.'
+    required: false
+    default: ''
+  endpoint:
+    description: 'CI Squared API base URL for the OIDC exchange. Not used on CI Squared runners.'
+    required: false
+    default: ''
+  audience:
+    description: 'OIDC audience the endpoint expects.'
+    required: false
+    default: 'cisquared'
+  helper-path:
+    description: 'Use this cisquare-cache helper binary instead of downloading one.'
+    required: false
+    default: ''
+  helper-url:
+    description: 'Download the helper from this URL ({version} and {arch} are replaced); needs helper-sha256.'
+    required: false
+    default: ''
+  helper-sha256:
+    description: 'SHA-256 of the helper at helper-url.'
+    required: false
+    default: ''
+
+outputs:
+  cache-hit:
+    description: 'Whether the primary key matched exactly. Unset when nothing matched, as in actions/cache.'
+  cache-primary-key:
+    description: 'The primary key.'
+  cache-matched-key:
+    description: 'Key of the restored entry; empty on a miss.'
+
+runs:
+  using: 'node24'
+  main: 'main.js'
+  post: 'post.js'
+  post-if: 'success()'
