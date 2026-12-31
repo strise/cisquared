@@ -1,0 +1,9 @@
+{
+  "//": "The cisquare-cache helper the actions download where it is not baked into the runner image. Written by ../build-helper.sh when a release is cut; empty checksums mean no release yet.",
+  "version": "v0.1.0",
+  "url": "https://github.com/strise/cisquared/releases/download/cache-helper-{version}/cisquare-cache-linux-{arch}",
+  "sha256": {
+    "amd64": "8705e7c87125e90eef79244cef95d8823abad47c9d9635137b71249b9160d11e",
+    "arm64": "6d2a59bf76543518a8635e44c7338c00781423c5117181e6bbd5b1cf4dd812e3"
+  }
+}

@@ -1,0 +1,60 @@
+name: 'CI Squared Gradle cache'
+description: >-
+  Caches the Gradle user home (and, with an encryption key, the configuration cache) in your CI Squared
+  managed cache, keyed as gradle/actions/setup-gradle keys it. Use it after setup-gradle with
+  `cache-disabled: true`. Saves only on the default branch unless cache-read-only says otherwise, and only
+  when the restored home changed. GitHub-hosted runners need `permissions: id-token: write`.
+author: 'CI Squared'
+branding:
+  icon: 'database'
+  color: 'blue'
+
+inputs:
+  cache-read-only:
+    description: "Restore but do not save. Default: true except on the repository's default branch."
+    required: false
+    default: ${{ github.event.repository == null || github.ref_name != github.event.repository.default_branch }}
+  cache-encryption-key:
+    description: >-
+      Base64 AES key for Gradle's configuration cache, exported as GRADLE_ENCRYPTION_KEY. With it, the
+      configuration cache is cached as well.
+    required: false
+    default: ''
+  build-root-directory:
+    description: 'Root project directory, relative to the workspace, whose .gradle/configuration-cache is cached.'
+    required: false
+    default: '.'
+  workflow-job-context:
+    description: 'INTERNAL: identifies the job invocation (matrix values), as in setup-gradle.'
+    required: false
+    default: ${{ toJSON(matrix) }}
+  endpoint:
+    description: 'CI Squared API base URL for the OIDC exchange. Not used on CI Squared runners.'
+    required: false
+    default: ''
+  audience:
+    description: 'OIDC audience the endpoint expects.'
+    required: false
+    default: 'cisquared'
+  helper-path:
+    description: 'Use this cisquare-cache helper binary instead of downloading one.'
+    required: false
+    default: ''
+  helper-url:
+    description: 'Download the helper from this URL ({version} and {arch} are replaced); needs helper-sha256.'
+    required: false
+    default: ''
+  helper-sha256:
+    description: 'SHA-256 of the helper at helper-url.'
+    required: false
+    default: ''
+
+outputs:
+  cache-hit:
+    description: "Whether this commit's Gradle home was restored exactly."
+
+runs:
+  using: 'node24'
+  main: 'main.js'
+  post: 'post.js'
+  post-if: 'success()'

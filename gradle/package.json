@@ -1,0 +1,4 @@
+{
+  "//": "CommonJS action scripts with no dependencies; the cisquare package.json sets \"type\": \"module\".",
+  "type": "commonjs"
+}
